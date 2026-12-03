@@ -36,10 +36,10 @@ Proyek 3 ini merupakan evolusi dari sistem berbasis *File Persistence* (CSV/TXT)
 
 ## 🗄️ Skema Basis Data Relasional ()
 
-1. ****: Menyimpan identitas peminjam ( [PK], [UNIQUE], , , ).
-2. ****: Menyimpan inventaris laboratorium ( [PK], [UNIQUE], , , , ).
-3. ****: Header transaksi peminjaman ( [PK], [FK], , , ).
-4. ****: Relasi *many-to-many* antara transaksi dan alat ( [PK], [FK], [FK]).
+1. **mahasiswa**: Menyimpan identitas peminjam ( [PK], [UNIQUE], , , ).
+2. **peralatan**: Menyimpan inventaris laboratorium ( [PK], [UNIQUE], , , , ).
+3. **transaksi**: Header transaksi peminjaman ( [PK], [FK], , , ).
+4. **detail_transaksi**: Relasi *many-to-many* antara transaksi dan alat ( [PK], [FK], [FK]).
 
 ---
 
