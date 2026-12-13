@@ -133,27 +133,40 @@ class TransaksiRepository:
                        WHERE dt.id_transaksi = %s""",
                     (id_transaksi_num,)
                 )
+                # Mengambil hasil perhitungan jumlah alat
                 stat = cur.fetchone()
 
+                 # Memeriksa apakah seluruh alat dalam transaksi sudah dikembalikan
                 if stat["dikembalikan"] == stat["total_alat"]:
+                    # Mengubah status transaksi menjadi selesai
                     cur.execute("UPDATE transaksi SET status_transaksi = 'selesai' WHERE id_transaksi = %s", (id_transaksi_num,))
+                    # Mengurangi jumlah transaksi aktif mahasiswa sebanyak satu
+                    # Pengurangan hanya dilakukan jika jumlahnya masih lebih dari nol
                     cur.execute("UPDATE mahasiswa SET jumlah_transaksi_aktif = jumlah_transaksi_aktif - 1 WHERE id_mahasiswa = %s AND jumlah_transaksi_aktif > 0", (item["id_mahasiswa"],))
                 else:
+                    # Jika masih ada alat yang belum dikembalikan, status menjadi sebagian dikembalikan
                     cur.execute("UPDATE transaksi SET status_transaksi = 'sebagian dikembalikan' WHERE id_transaksi = %s", (id_transaksi_num,))
 
+                # Menyimpan seluruh perubahan pengembalian ke database
                 conn.commit()
+                # Mengembalikan status berhasil dan pesan pengembalian
                 return True, f"Alat {kode_alat} berhasil dikembalikan dengan kondisi '{kondisi_baru}'."
 
+        # Menangani kesalahan dan membatalkan perubahan yang belum disimpan
         except Exception as e:
             conn.rollback()
             return False, f"Terjadi kesalahan database: {e}"
+        # Menutup koneksi database setelah proses selesai
         finally:
             conn.close()
 
     def tampilkan_semua(self):
+        # Membuka koneksi database
         conn = self.database.connect()
         try:
+            # Membuat cursor untuk menjalankan query
             with conn.cursor() as cur:
+                # Mengambil informasi transaksi, mahasiswa, dan alat
                 sql = """
                     SELECT
                         t.id_transaksi,
@@ -170,15 +183,21 @@ class TransaksiRepository:
                     JOIN peralatan p ON p.id_alat = dt.id_alat
                     ORDER BY t.id_transaksi DESC
                 """
+                # Menjalankan query untuk mengambil semua transaksi
                 cur.execute(sql)
+                # Mengembalikan seluruh hasil query dalam bentuk list
                 return cur.fetchall()
+        # Memastikan koneksi ditutup
         finally:
             conn.close()
 
     def riwayat_mahasiswa(self, nim):
+        # Membuka koneksi database
         conn = self.database.connect()
         try:
+            # Membuat cursor untuk menjalankan query
             with conn.cursor() as cur:
+                # Mengambil data transaksi berdasarkan NIM mahasiswa
                 sql = """
                     SELECT
                         t.id_transaksi,
@@ -196,15 +215,21 @@ class TransaksiRepository:
                     WHERE m.nim = %s
                     ORDER BY t.id_transaksi DESC
                 """
+                # Menjalankan query dengan NIM sebagai parameter pencarian
                 cur.execute(sql, (nim,))
+                # Mengembalikan semua riwayat transaksi mahasiswa
                 return cur.fetchall()
+        # Memastikan koneksi ditutup
         finally:
             conn.close()
 
     def tampilkan_alat_dipinjam(self):
+        # Membuka koneksi database
         conn = self.database.connect()
         try:
+            # Membuat cursor untuk menjalankan query
             with conn.cursor() as cur:
+                # Mengambil informasi alat, peminjam, dan transaksi
                 sql = """
                     SELECT p.kode_alat, p.nama_alat, m.nama AS peminjam, t.id_transaksi
                     FROM detail_transaksi dt
@@ -213,7 +238,10 @@ class TransaksiRepository:
                     JOIN mahasiswa m ON m.id_mahasiswa = t.id_mahasiswa
                     WHERE p.status_tersedia = FALSE AND p.kondisi = 'baik'
                 """
+                # Menjalankan query untuk mencari alat yang sedang dipinjam
                 cur.execute(sql)
+                # Mengembalikan seluruh data alat yang sedang dipinjam
                 return cur.fetchall()
+        # Memastikan koneksi ditutup
         finally:
             conn.close()
