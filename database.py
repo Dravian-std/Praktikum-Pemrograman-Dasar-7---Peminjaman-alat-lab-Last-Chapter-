@@ -13,7 +13,7 @@ class Database:
             "host": "localhost",       # Alamat server MySQL (localhost = komputer sendiri / XAMPP)
             "user": "root",            # Username default MySQL di XAMPP
             "password": "",            # Password default XAMPP kosong (sesuaikan jika diubah)
-            "database": "peminjaman_lab",  # Nama database yang sudah dibuat oleh setup_db.py
+            "database": "db_peminjaman_lab",  # Nama database yang sudah dibuat oleh setup_db.py
             "charset": "utf8mb4",      # Mendukung karakter lengkap (termasuk simbol & Unicode)
             # DictCursor: agar hasil query (fetchone/fetchall) berbentuk Dictionary Python
             # (contoh: row["nama"]), bukan Tuple (row[0]) sehingga lebih mudah dibaca.
