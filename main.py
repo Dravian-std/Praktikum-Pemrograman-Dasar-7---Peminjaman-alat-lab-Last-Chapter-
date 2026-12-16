@@ -1,3 +1,4 @@
+import pymysql
 from database import Database
 from models.mahasiswa import Mahasiswa
 from models.peralatan import Peralatan
@@ -55,7 +56,11 @@ def main():
                     print("❌ Mahasiswa tidak ditemukan.")
             elif sub == "4":
                 nim = input("NIM yang dihapus: ")
-                res = repo_mhs.hapus(nim)
+                try:
+                    res = repo_mhs.hapus(nim)
+                except pymysql.err.IntegrityError:
+                    print("❌ Gagal! Mahasiswa masih punya riwayat transaksi, tidak boleh dihapus.")
+                    continue
                 if res == "success":
                     print("✅ Mahasiswa berhasil dihapus.")
                 elif res == "active_transaction":
@@ -99,7 +104,11 @@ def main():
                     print("❌ Alat tidak ditemukan.")
             elif sub == "4":
                 kode = input("Kode Alat yang dihapus: ")
-                res = repo_alat.hapus(kode)
+                try:
+                    res = repo_alat.hapus(kode)
+                except pymysql.err.IntegrityError:
+                    print("❌ Gagal! Alat punya riwayat peminjaman, tidak boleh dihapus.")
+                    continue
                 if res == "success":
                     print("✅ Alat berhasil dihapus.")
                 elif res == "is_borrowed":
@@ -172,4 +181,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
