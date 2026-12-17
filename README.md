@@ -6,12 +6,12 @@ Aplikasi CLI berbasis **Python 3** yang terintegrasi dengan basis data relasiona
 
 ## 👥 Anggota Kelompok 7 & Pembagian Tugas
 
-| No. | Nama Lengkap | GitHub | Branch | File Tanggung Jawab | Fokus Fitur |
+| No. | Nama Lengkap | GitHub | File Tanggung Jawab | Fokus Fitur |
 |:---:|:---|:---|:---|:---|:---|
-| 1 | **Aksya Nayla Fitriana** | `@aksyanayla-cpu` | `feat/mahasiswa` | `models/mahasiswa.py`, `repositories/mahasiswa_repository.py` | CRUD Mahasiswa & validasi batas maksimal 2 transaksi aktif |
-| 2 | **Sekar Hanny Keisha A** | `@keskesiaw` | `feat/peralatan` | `models/peralatan.py`, `repositories/peralatan_repository.py` | CRUD Peralatan, filter kondisi, dan pencarian fleksibel (`LIKE`) |
-| 3 | **Amelia Pinasti N** | `@ameliapinasti38-prog` | `feat/transaksi` | `models/transaksi.py`, `repositories/transaksi_repository.py` | Transaksi peminjaman multi-alat (`commit`/`rollback`), pengembalian sebagian/penuh, dan SQL JOIN 4 tabel |
-| 4 | **Danang Rafli Juvianto** | `@dravian-std` | `main` & `feat/cli-main` | `database.py`, `setup_db.py`, `requirements.txt`, `main.py` | Konfigurasi koneksi & inisialisasi DB serta integrasi seluruh repository ke antarmuka menu CLI (10 menu) |
+| 1 | **Aksya Nayla Fitriana** | `@aksyanayla-cpu` | `models/mahasiswa.py`, `repositories/mahasiswa_repository.py` | CRUD Mahasiswa & validasi batas maksimal 2 transaksi aktif |
+| 2 | **Sekar Hanny Keisha A** | `@keskesiaw` | `models/peralatan.py`, `repositories/peralatan_repository.py` | CRUD Peralatan, filter kondisi, dan pencarian fleksibel (`LIKE`) |
+| 3 | **Amelia Pinasti N** | `@ameliapinasti38-prog` | `models/transaksi.py`, `repositories/transaksi_repository.py` | Transaksi peminjaman multi-alat (`commit`/`rollback`), pengembalian sebagian/penuh, dan SQL JOIN 4 tabel |
+| 4 | **Danang Rafli Juvianto** | `@dravian-std` | `database.py`, `setup_db.py`, `requirements.txt`, `main.py` | Konfigurasi koneksi & inisialisasi DB serta integrasi seluruh repository ke antarmuka menu CLI (10 menu) |
 
 ---
 
