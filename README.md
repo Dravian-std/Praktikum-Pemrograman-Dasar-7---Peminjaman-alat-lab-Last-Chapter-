@@ -7,7 +7,7 @@ Aplikasi CLI berbasis **Python 3** yang terintegrasi dengan basis data relasiona
 ## 👥 Anggota Kelompok 7 & Pembagian Tugas
 
 | No. | Nama Lengkap | GitHub | File Tanggung Jawab | Fokus Fitur |
-|:---:|:---|:---|:---|:---|:---|
+|:---:|:---|:---|:---|:---|
 | 1 | **Aksya Nayla Fitriana** | `@aksyanayla-cpu` | `models/mahasiswa.py`, `repositories/mahasiswa_repository.py` | CRUD Mahasiswa & validasi batas maksimal 2 transaksi aktif |
 | 2 | **Sekar Hanny Keisha A** | `@keskesiaw` | `models/peralatan.py`, `repositories/peralatan_repository.py` | CRUD Peralatan, filter kondisi, dan pencarian fleksibel (`LIKE`) |
 | 3 | **Amelia Pinasti N** | `@ameliapinasti38-prog` | `models/transaksi.py`, `repositories/transaksi_repository.py` | Transaksi peminjaman multi-alat (`commit`/`rollback`), pengembalian sebagian/penuh, dan SQL JOIN 4 tabel |
