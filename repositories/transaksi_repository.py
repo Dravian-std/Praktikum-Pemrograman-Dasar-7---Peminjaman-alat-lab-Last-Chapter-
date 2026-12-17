@@ -72,7 +72,7 @@ class TransaksiRepository:
                         (id_alat,)
                     )
                     if cur.rowcount != 1:
-                        conn.rollback()
+                        conn.rollback() #Membatalkan perubahan data yang belum disimpan
                         return False, "Salah satu alat baru saja dipinjam pihak lain. Transaksi dibatalkan."
 
                 cur.execute(
