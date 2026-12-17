@@ -1,6 +1,6 @@
 class PeralatanRepository:
     """
-    Class Repository untuk entitas Peralatan (Data Access Layer).
+    Class Repository untuk entitas Peralatan (Data Access Layer) untuk menjembatani python dan tabel database.
     Semua perintah SQL (CREATE, READ, UPDATE, DELETE) untuk tabel 'peralatan'
     dikumpulkan di sini agar terpisah dari model dan tampilan CLI (main.py).
     """
@@ -16,12 +16,12 @@ class PeralatanRepository:
         conn = self.database.connect()  # Buka koneksi ke MySQL
         try:
             with conn.cursor() as cur:
-                # Pakai placeholder %s (Parameterized Query) untuk mencegah SQL Injection
+                # Pakai placeholder %s (Parameterized Query) untuk mencegah SQL Injection (keamanan database agar input user tidak dianggap sebagai perintah SQL)
                 cur.execute(
                     "INSERT INTO peralatan (kode_alat, nama_alat, kategori, kondisi, status_tersedia) VALUES (%s, %s, %s, %s, %s)",
                     (peralatan.kode_alat, peralatan.nama_alat, peralatan.kategori, peralatan.kondisi, peralatan.status_tersedia)
                 )
-                id_baru = cur.lastrowid  # Ambil ID AUTO_INCREMENT yang baru saja dibuat MySQL
+                id_baru = cur.lastrowid  # Ambil id_alat ID AUTO_INCREMENT yang baru saja dibuat MySQL
                 conn.commit()            # Simpan perubahan secara permanen ke database
                 return id_baru
         except Exception:
