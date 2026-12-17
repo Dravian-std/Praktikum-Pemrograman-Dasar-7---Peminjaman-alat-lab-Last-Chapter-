@@ -53,7 +53,7 @@ class TransaksiRepository:
                        VALUES (%s, %s, %s, %s, %s)""",
                     (kode_sementara, mhs["id_mahasiswa"], tgl_pinjam, batas_waktu, "dipinjam")
                 )
-                id_peminjaman = cur.lastrowid
+                id_peminjaman = cur.lastrowid #mengambil ID transaksi yang baru saja dibuat
                 kode_transaksi = f"TRX{id_peminjaman:03d}"
                 cur.execute(
                     "UPDATE peminjaman SET kode_transaksi = %s WHERE id_peminjaman = %s",
