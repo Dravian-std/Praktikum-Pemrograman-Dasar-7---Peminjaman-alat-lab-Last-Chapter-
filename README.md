@@ -1,109 +1,138 @@
 # 📚 Proyek 3: Sistem Informasi Peminjaman Alat Laboratorium
 
-Integrasi Database Relasional (MySQL/MariaDB) Menggunakan Python & Pola Arsitektur OOP Model-Repository
+Aplikasi CLI berbasis **Python 3** yang terintegrasi dengan basis data relasional **MySQL/MariaDB (XAMPP)** menggunakan arsitektur **OOP Model–Repository Pattern**. Proyek ini merupakan pengembangan dari sistem penyimpanan CSV/TXT menjadi sistem basis data relasional dengan dukungan transaksi *atomic*, validasi aturan bisnis, dan laporan **SQL JOIN**.
 
 ---
 
-## 👥 Anggota Kelompok 7
+## 👥 Anggota Kelompok 7 & Pembagian Tugas
 
-| No. | Nama Lengkap              | GitHub Username       | Peran & Tanggung Jawab                     |
-| --- | ------------------------- | --------------------- | ------------------------------------------ |
-| 1   | **Aksya Nayla Fitriana**  | @aksyanayla-cpu       | Manajer Data Mahasiswa & Validasi Batasan  |
-| 2   | **Sekar Hanny Keisha A**  | @keskesiaw            | Manajer Data Peralatan & Query Pencarian   |
-| 3   | **Amelia Pinasti N**      | @ameliapinasti38-prog | Manajer Transaksi Peminjaman & SQL JOIN    |
-| 4   | **Danang Rafli Juvianto** | @dravian-std          | Integrator Sistem, Database Setup & UI CLI |
+| No. | Nama Lengkap | GitHub | Branch | File Tanggung Jawab | Fokus Fitur |
+|:---:|:---|:---|:---|:---|:---|
+| 1 | **Aksya Nayla Fitriana** | `@aksyanayla-cpu` | `feat/mahasiswa` | `models/mahasiswa.py`, `repositories/mahasiswa_repository.py` | CRUD Mahasiswa & validasi batas maksimal 2 transaksi aktif |
+| 2 | **Sekar Hanny Keisha A** | `@keskesiaw` | `feat/peralatan` | `models/peralatan.py`, `repositories/peralatan_repository.py` | CRUD Peralatan, filter kondisi, dan pencarian fleksibel (`LIKE`) |
+| 3 | **Amelia Pinasti N** | `@ameliapinasti38-prog` | `feat/transaksi` | `models/transaksi.py`, `repositories/transaksi_repository.py` | Transaksi peminjaman multi-alat (`commit`/`rollback`), pengembalian sebagian/penuh, dan SQL JOIN 4 tabel |
+| 4 | **Danang Rafli Juvianto** | `@dravian-std` | `main` & `feat/cli-main` | `database.py`, `setup_db.py`, `requirements.txt`, `main.py` | Konfigurasi koneksi & inisialisasi DB serta integrasi seluruh repository ke antarmuka menu CLI (10 menu) |
 
 ---
 
-## 🚀 Deskripsi Proyek
+## 🌟 Fitur Utama
 
-Proyek 3 ini merupakan evolusi dari sistem berbasis *File Persistence* (CSV/TXT) pada Proyek 2 menjadi **Sistem Manajemen Basis Data Relasional (RDBMS)** berbasis **MySQL/MariaDB**. Aplikasi ini dibangun menggunakan bahasa pemrograman **Python 3** dan menerapkan pola arsitektur **Model-Repository Pattern** berbasis Pemrograman Berorientasi Objek (OOP).
-
-### 🌟 Fitur Utama
-
-* **Koneksi Database PyMySQL**: Manajemen koneksi aman dengan parameterized query (`%s`) untuk mencegah serangan *SQL Injection*.
-* **Integritas Transaksi (`commit` & `rollback`)**: Peminjaman multi-item (beberapa alat sekaligus) bersifat *atomic*. Jika salah satu alat gagal diproses, seluruh transaksi dibatalkan (*rollback*).
-* **Pengembalian Sebagian per Alat**: Setiap alat dalam satu transaksi dicatat sendiri (`status_kembali`, `kondisi_kembali`). Transaksi baru berstatus `selesai` setelah semua alatnya kembali.
-* **Laporan SQL JOIN**: Penggabungan data dari tabel `mahasiswa`, `peralatan`, `peminjaman`, dan `detail_peminjaman` untuk riwayat dan laporan peminjaman.
-* **Constraints & Relasi Database**: Penggunaan *Primary Key*, *Foreign Key* (`ON DELETE RESTRICT` / `CASCADE`), serta constraint `UNIQUE` untuk menjaga integritas data.
-* **Aturan Bisnis**: maksimal 2 transaksi aktif per mahasiswa, alat yang sedang dipinjam atau rusak tidak bisa dipinjam, dan data yang masih punya riwayat transaksi tidak bisa dihapus.
+- **Koneksi Terpusat (`database.py`)**: Menggunakan `PyMySQL` dengan `DictCursor` (hasil query berbentuk *dictionary*) dan `autocommit=False` untuk kontrol transaksi manual.
+- **Setup Database Otomatis (`setup_db.py`)**: Membuat database `peminjaman_lab`, 4 tabel relasional, serta *seed data* awal (hanya jika tabel `mahasiswa` masih kosong).
+- **Keamanan Query**: Seluruh query menggunakan *parameterized query* (`%s`) untuk mencegah *SQL Injection*.
+- **Transaksi Multi-Alat (*Atomic*)**: Peminjaman beberapa alat sekaligus dalam satu transaksi menggunakan `conn.commit()` dan `conn.rollback()` agar data tetap konsisten jika terjadi error.
+- **Pencarian Fleksibel (`LIKE`)**: Pencarian alat berdasarkan potongan kata pada `kode_alat`, `nama_alat`, maupun `kategori`.
+- **Laporan SQL JOIN 4 Tabel**: Menggabungkan tabel `transaksi`, `mahasiswa`, `detail_transaksi`, dan `peralatan` untuk menampilkan riwayat peminjaman secara lengkap.
+- **Validasi Aturan Bisnis**:
+  - Maksimal **2 transaksi aktif** per mahasiswa.
+  - Alat dengan kondisi `rusak ringan` atau `rusak berat` otomatis berstatus tidak tersedia (`status_tersedia = FALSE`).
+  - Mahasiswa yang masih memiliki transaksi aktif dan alat yang sedang dipinjam tidak dapat dihapus.
 
 ---
 
 ## 🏗️ Struktur Direktori Proyek
 
 ```text
-.
-├── main.py                       # Antarmuka CLI (menu utama)
-├── database.py                   # Konfigurasi & koneksi PyMySQL
-├── setup_db.py                   # Pembuat database, tabel, dan seed data
-├── requirements.txt              # Dependensi Python
-├── models/
-│   ├── mahasiswa.py              # Model Mahasiswa
-│   ├── peralatan.py              # Model Peralatan
-│   └── transaksi.py              # Model TransaksiPeminjaman
-└── repositories/
-    ├── mahasiswa_repository.py   # Query tabel mahasiswa
-    ├── peralatan_repository.py   # Query tabel peralatan
-    └── transaksi_repository.py   # Query peminjaman, detail, dan laporan JOIN
+proyek_3_peminjaman_lab/
+├── database.py                         # Konfigurasi & pembuka koneksi PyMySQL
+├── setup_db.py                         # Script pembuatan database, 4 tabel, & seed data
+├── requirements.txt                    # Daftar dependensi (pymysql>=1.1.0)
+├── main.py                             # Antarmuka menu utama CLI (10 opsi)
+├── README.md                           # Dokumentasi proyek
+├── models/                             # Cetakan objek Python murni (tanpa SQL)
+│   ├── mahasiswa.py
+│   ├── peralatan.py
+│   └── transaksi.py
+└── repositories/                       # Data Access Layer (seluruh query SQL)
+    ├── mahasiswa_repository.py
+    ├── peralatan_repository.py
+    └── transaksi_repository.py
 ```
 
 ---
 
-## 🗄️ Skema Basis Data Relasional (`db_peminjaman_lab`)
+## 🗄️ Skema Basis Data (`peminjaman_lab`)
 
-1. **mahasiswa**: Identitas peminjam (`id_mahasiswa` [PK], `nim` [UNIQUE], `nama`, `no_hp`, `jumlah_transaksi_aktif`).
-2. **peralatan**: Inventaris laboratorium (`id_alat` [PK], `kode_alat` [UNIQUE], `nama_alat`, `kategori`, `kondisi`, `status_tersedia`).
-3. **peminjaman**: Header transaksi (`id_peminjaman` [PK], `kode_transaksi` [UNIQUE], `id_mahasiswa` [FK], `tgl_peminjaman`, `batas_waktu`, `status_transaksi`).
-4. **detail_peminjaman**: Rincian alat per transaksi (`id_detail` [PK], `id_peminjaman` [FK], `id_alat` [FK], `status_kembali`, `kondisi_kembali`).
+1. **`mahasiswa`**
+   - `id_mahasiswa` (`INT AUTO_INCREMENT PRIMARY KEY`)
+   - `nim` (`VARCHAR(20) NOT NULL UNIQUE`)
+   - `nama` (`VARCHAR(100) NOT NULL`)
+   - `no_hp` (`VARCHAR(20) NOT NULL`)
+   - `jumlah_transaksi_aktif` (`INT DEFAULT 0`)
+
+2. **`peralatan`**
+   - `id_alat` (`INT AUTO_INCREMENT PRIMARY KEY`)
+   - `kode_alat` (`VARCHAR(20) NOT NULL UNIQUE`)
+   - `nama_alat` (`VARCHAR(100) NOT NULL`)
+   - `kategori` (`VARCHAR(50) NOT NULL`)
+   - `kondisi` (`VARCHAR(20) DEFAULT 'baik'`)
+   - `status_tersedia` (`BOOLEAN DEFAULT TRUE`)
+
+3. **`transaksi`**
+   - `id_transaksi` (`INT AUTO_INCREMENT PRIMARY KEY`)
+   - `id_mahasiswa` (`INT NOT NULL`, *Foreign Key* -> `mahasiswa.id_mahasiswa` `ON UPDATE CASCADE ON DELETE RESTRICT`)
+   - `tgl_peminjaman` (`DATE NOT NULL`)
+   - `batas_waktu` (`DATE NOT NULL`)
+   - `status_transaksi` (`VARCHAR(30) DEFAULT 'dipinjam'`)
+
+4. **`detail_transaksi`** *(Tabel relasi Many-to-Many untuk peminjaman multi-item)*
+   - `id_detail` (`INT AUTO_INCREMENT PRIMARY KEY`)
+   - `id_transaksi` (`INT NOT NULL`, *Foreign Key* -> `transaksi.id_transaksi` `ON UPDATE CASCADE ON DELETE RESTRICT`)
+   - `id_alat` (`INT NOT NULL`, *Foreign Key* -> `peralatan.id_alat` `ON UPDATE CASCADE ON DELETE RESTRICT`)
 
 ---
 
-## 💻 Prasyarat & Instalasi
+## 💻 Prasyarat & Cara Menjalankan
 
-### 1. Prasyarat Perangkat Lunak
+### 1. Prasyarat
+- **Python 3.10+**
+- **XAMPP** (Modul **MySQL** aktif; aktifkan **Apache** jika ingin mengecek lewat **phpMyAdmin**)
+- **Git**
 
-* **Python 3.10+**
-* **XAMPP** (modul MySQL / MariaDB Server dan phpMyAdmin)
-* **Git**
+### 2. Langkah Instalasi & Menjalankan
 
-### 2. Langkah Instalasi
-
-1. **Clone Repository:**
-
+1. **Clone repository dan masuk ke folder proyek:**
    ```bash
-   git clone https://github.com/Dravian-std/Praktikum-Pemrograman-Dasar-7---Peminjaman-alat-lab-Last-Chapter-.git
-   cd Praktikum-Pemrograman-Dasar-7---Peminjaman-alat-lab-Last-Chapter-
+   git clone <url-repository-kelompok>
+   cd <nama-folder-proyek>
    ```
 
-2. **Instal Dependensi Python:**
-
-   ```bash
+2. **Install dependensi Python:**
+   ```powershell
    pip install -r requirements.txt
    ```
 
-3. **Jalankan Server MySQL:**
-   * Buka **XAMPP Control Panel**.
-   * Klik **Start** pada modul **Apache** dan **MySQL** hingga keduanya berwarna hijau.
+3. **Jalankan MySQL di XAMPP:**
+   - Buka **XAMPP Control Panel**.
+   - Klik **Start** pada modul **MySQL** hingga berstatus *Running* (hijau).
 
-4. **Inisialisasi Database:**
-
-   ```bash
+4. **Buat database & tabel otomatis:**
+   ```powershell
    python setup_db.py
    ```
+   > Jika berhasil, terminal akan menampilkan pesan sukses dan database `peminjaman_lab` beserta 4 tabelnya dapat dilihat di `http://localhost/phpmyadmin`.
 
-   Database `db_peminjaman_lab` beserta 4 tabel dan data contoh akan dibuat. Hasilnya bisa dilihat di `http://localhost/phpmyadmin`.
-
-5. **Jalankan Aplikasi Utama:**
-
-   ```bash
+5. **Jalankan aplikasi utama:**
+   ```powershell
    python main.py
    ```
 
-> **Catatan:** Database tersimpan di MySQL lokal masing-masing komputer, bukan di GitHub. Setiap anggota yang ingin menjalankan program perlu menjalankan XAMPP dan `python setup_db.py` di komputernya sendiri.
+---
+
+## 📋 Daftar Menu Aplikasi (`main.py`)
+
+1. Kelola Mahasiswa (Tambah, Lihat Semua, Edit, Hapus, Cari by NIM)
+2. Kelola Peralatan (Tambah, Lihat Semua, Edit, Hapus, Cari Fleksibel)
+3. Buat Transaksi Peminjaman (Multi-item, batas pengembalian otomatis +7 hari)
+4. Tampilkan Semua Transaksi (SQL JOIN 4 Tabel)
+5. Proses Pengembalian Alat (Sebagian/Penuh & update kondisi alat)
+6. Cari Riwayat Peminjaman Mahasiswa
+7. Tampilkan Alat Tersedia
+8. Tampilkan Alat Sedang Dipinjam
+9. Tampilkan Alat Rusak
+10. Keluar Program
 
 ---
 
-## 📝 Lisensi & Hak Cipta
-
-Dikembangkan oleh **Kelompok 7** untuk Modul 10 Praktikum Pemrograman Dasar / Integrasi Database.
+## 📝 Catatan Pengembangan
+Dikembangkan oleh **Kelompok 7** menggunakan arsitektur **Model–Repository** dengan pemisahan tanggung jawab antara konfigurasi koneksi (`database.py`), struktur objek (`models/`), eksekusi SQL (`repositories/`), dan antarmuka terminal (`main.py`).
